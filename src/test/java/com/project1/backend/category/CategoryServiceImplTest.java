@@ -7,6 +7,7 @@ import com.project1.backend.exception.DuplicateResourceException;
 import com.project1.backend.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -37,27 +38,30 @@ public class CategoryServiceImplTest {
 
 //    Arrange
         CategoryRequest request = CategoryRequest.builder()
-                .name("Drinks")
+                .name("Clothes")
+                .subName("Shirt")
                 .build();
 
         Category entity = Category.builder()
-                .name("Drinks")
+                .name("Clothes")
+                .subName("Shirt")
                 .build();
 
         Category savedCategory = Category.builder()
                 .id(1L)
-                .name("Drinks")
+                .name("Clothes")
+                .subName("Shirt")
                 .isDeleted(false)
                 .version(0L)
                 .build();
 
         CategoryResponse dto  = CategoryResponse.builder()
                 .id(1L)
-                .name("Drinks")
+                .name("Clothes")
+                .subName("Shirt")
                 .isDeleted(false)
                 .build();
 
-        when(categoryRepository.existsByName("Drinks")).thenReturn(false);
         when(categoryMapper.toEntity(request)).thenReturn(entity);
         when(categoryRepository.save(entity)).thenReturn(savedCategory);
         when(categoryMapper.toDto(savedCategory)).thenReturn(dto);
@@ -67,9 +71,9 @@ public class CategoryServiceImplTest {
 //        Assert
         assertNotNull(response);
         assertEquals(1L,response.getId());
-        assertEquals("Drinks",response.getName());
+        assertEquals("Clothes",response.getName());
         assertFalse(response.isDeleted());
-        verify(categoryRepository,times(1)).existsByName("Drinks");
+        verify(categoryRepository,times(1)).existsByName("Shirt");
         verify(categoryRepository,times(1)).save(entity);
 
     }
@@ -210,7 +214,7 @@ public class CategoryServiceImplTest {
 
         Page<Category> page = new PageImpl<>(List.of(category_1,category_2),pageable,2);
 
-        when(categoryRepository.findAll(any(Specification.class),eq(pageable)))
+        when(categoryRepository.findAll(ArgumentMatchers.<Specification<Category>>any(),eq(pageable)))
                 .thenReturn(page);
         when(categoryMapper.toDto(category_1)).thenReturn(dto_1);
         when(categoryMapper.toDto(category_2)).thenReturn(dto_2);
@@ -222,7 +226,7 @@ public class CategoryServiceImplTest {
         assertEquals(2,response.getContent().size());
         assertEquals("Drinks",response.getContent().getFirst().getName());
         assertEquals("Snacks",response.getContent().getLast().getName());
-        verify(categoryRepository).findAll(any(Specification.class),eq(pageable));
+        verify(categoryRepository).findAll(ArgumentMatchers.<Specification<Category>>any(),eq(pageable));
     }
 
     @Test

@@ -12,6 +12,8 @@ public class SupplierResponse {
     private String name;
     private String address;
     private String contactNumber;
+    private boolean isDeleted;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

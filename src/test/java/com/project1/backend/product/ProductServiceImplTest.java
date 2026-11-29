@@ -142,16 +142,6 @@ public class ProductServiceImplTest {
                 .productImage("coke.png")
                 .build();
 
-        Inventory inventory = Inventory.builder()
-                .id(1L)
-                .product(savedProduct)
-                .stock(0)
-                .status(Status.OUT_OF_STOCK)
-                .build();
-
-
-
-
 
     }
 }
