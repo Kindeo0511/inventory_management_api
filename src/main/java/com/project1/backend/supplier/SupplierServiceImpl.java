@@ -37,7 +37,7 @@ public class SupplierServiceImpl implements SupplierService{
 
         Page<Supplier> suppliers = supplierRepository.findAll(specification, pageable);
 
-        log.info("Successfully fetched {} supplier", suppliers.getSize());
+        log.info("Successfully fetched {} supplier", suppliers.getContent().size());
         return suppliers.map(supplierMapper::toDto);
 
     }
@@ -56,7 +56,7 @@ public class SupplierServiceImpl implements SupplierService{
         Supplier supplier = supplierMapper.toEntity(request);
 
         Supplier savedSupplier = supplierRepository.save(supplier);
-        log.info("Successfully created a supplier with id: {}",savedSupplier.getId());
+        log.info("Successfully created a supplier");
         return supplierMapper.toDto(savedSupplier);
     }
 
