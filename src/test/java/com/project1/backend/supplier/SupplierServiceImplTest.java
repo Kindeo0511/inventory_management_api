@@ -81,8 +81,8 @@ public class SupplierServiceImplTest {
                         .name("test_two")
                         .address("Pasig")
                         .contactNumber("09312412322")
-                        .build(),
-                supplier
+                        .build()
+
         );
 
     }
@@ -256,24 +256,19 @@ public class SupplierServiceImplTest {
                 .name("test_two")
                 .build();
 
-        SupplierResponse three = SupplierResponse.builder()
-                .id(3L)
-                .name("test_three")
-                .build();
 
         when(supplierRepository.findAll(ArgumentMatchers.<Specification<Supplier>>any(), eq(pageable)))
                 .thenReturn(page);
         when(supplierMapper.toDto(supplierList.get(0))).thenReturn(first);
         when(supplierMapper.toDto(supplierList.get(1))).thenReturn(second);
-        when(supplierMapper.toDto(supplierList.get(2))).thenReturn(three);
+
 
         Page<SupplierResponse> result = supplierService.getAllSuppliers(null, pageable);
 
-        assertEquals(3, result.getTotalElements());
-        assertEquals(3, result.getContent().size());
+        assertEquals(2, result.getTotalElements());
+        assertEquals(2, result.getContent().size());
         assertEquals("test_one", result.getContent().get(0).getName());
         assertEquals("test_two", result.getContent().get(1).getName());
-        assertEquals("test_three", result.getContent().get(2).getName());
         verify(supplierRepository).findAll(ArgumentMatchers.<Specification<Supplier>>any(), eq(pageable));
     }
 

@@ -32,7 +32,7 @@ public class CategoryServiceImpl implements  CategoryService{
         log.debug("Creating category");
 
         if (categoryRepository.existsByName(request.getSubName())){
-            log.warn("Category already exists with name: {}",request.getName());
+            log.warn("Category already exists with name: {}",request.getSubName());
             throw new DuplicateResourceException(
                     "Category already exists."
             );
@@ -62,10 +62,10 @@ public class CategoryServiceImpl implements  CategoryService{
             throw new OptimisticLockException("Category is already being updated by another user");
         }
 
-        if(categoryRepository.existsByNameAndIdNot(request.getName(), id)){
-            log.warn("Category already exists with id: {}",id);
+        if(categoryRepository.existsBySubNameAndIdNot(request.getSubName(), id)){
+            log.warn("Category already exists with sub-name: {}", request.getSubName());
             throw new DuplicateResourceException(
-                    "Category already exists."
+                    "Category with this sub-name already exists."
             );
         }
 
@@ -118,7 +118,7 @@ public class CategoryServiceImpl implements  CategoryService{
         );
 
         Page<Category> categories = categoryRepository.findAll(specification,pageable);
-        log.info("Successfully fetched {} categories",categories.getSize());
+        log.info("Successfully fetched {} categories",categories.getContent().size());
         return categories.map(categoryMapper::toDto);
 
     }
