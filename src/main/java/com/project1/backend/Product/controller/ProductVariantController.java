@@ -6,6 +6,12 @@ import com.project1.backend.Product.dto.ProductResponse;
 import com.project1.backend.Product.dto.ProductVariantRequest;
 import com.project1.backend.Product.dto.ProductVariantResponse;
 import com.project1.backend.payload.ApiResponseData;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
@@ -21,6 +27,8 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 
 
+
+@Tag(name = "Manages Product Variants")
 @RestController
 @AllArgsConstructor
 @RequestMapping("/api/product-variant")
@@ -29,6 +37,19 @@ public class ProductVariantController {
 
     private final ProductVariantService productVariantService;
 
+    @Operation(
+            summary = "Get product variants",
+            description = "Retrieves all product variants"
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Successfully retrieved list of product variants",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ApiResponseData.class)
+            )
+
+    )
     @GetMapping
     public ResponseEntity<ApiResponseData<Page<ProductVariantResponse>>> getAllProductVariants(
             @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC)Pageable pageable
@@ -46,6 +67,45 @@ public class ProductVariantController {
         return ResponseEntity.ok(response);
     }
 
+    @Operation(
+            summary = "Create product variant",
+            description = "Create new product variant"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Product variant created successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiResponseData.class)
+                    )
+
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid input data provided",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiResponseData.class)
+                    )
+
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Product variant with this color already exists",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiResponseData.class))
+            ),
+
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Internal server error",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiResponseData.class))
+            )
+    })
     @PostMapping
     public ResponseEntity<ApiResponseData<ProductVariantResponse>> createProductVariant(
             @Valid
@@ -66,6 +126,45 @@ public class ProductVariantController {
                 .body(response);
     }
 
+    @Operation(
+            summary = "Update product variant",
+            description = "Update a product variant using product variant id"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Product variant updated successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiResponseData.class)
+                    )
+
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid input data provided",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiResponseData.class)
+                    )
+
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Product variant with this color already exists",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiResponseData.class))
+            ),
+
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Internal server error",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiResponseData.class))
+            )
+    })
     @PutMapping("{id}")
     public ResponseEntity<ApiResponseData<ProductVariantResponse>> updateProductVariant(
             @Valid
@@ -87,6 +186,36 @@ public class ProductVariantController {
 
     }
 
+    @Operation(
+            summary = "Get product variant by id",
+            description = "Retrieves a product variant using the product variant id"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Successfully fetched product variant",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiResponseData.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid input data provided",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiResponseData.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Product variant not found with the given id",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiResponseData.class)
+                    )
+            ),
+    })
     @GetMapping("{id}")
     public ResponseEntity<ApiResponseData<ProductVariantResponse>> getProductVariantById(@PathVariable Long id){
 
@@ -103,6 +232,29 @@ public class ProductVariantController {
         return ResponseEntity.ok(response);
     }
 
+
+    @Operation(
+            summary = "Delete product variant by id",
+            description = "Delete product variant using product variant id"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Successfully deleted product variant",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiResponseData.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Product variant not found with the given id",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiResponseData.class)
+                    )
+            ),
+    })
     @DeleteMapping("{id}")
     public ResponseEntity<ApiResponseData<ProductVariantResponse>> deleteProductVariantById(@PathVariable Long id){
         productVariantService.deleteProductVariantById(id);
