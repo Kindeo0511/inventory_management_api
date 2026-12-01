@@ -3,6 +3,7 @@ package com.project1.backend.product;
 import com.project1.backend.Inventory.Inventory;
 import com.project1.backend.Inventory.Status;
 import com.project1.backend.Product.Product;
+import com.project1.backend.Product.ProductHelper.Helper;
 import com.project1.backend.Product.ProductRepository;
 import com.project1.backend.Product.ProductService;
 import com.project1.backend.Product.ProductServiceImpl;
@@ -11,6 +12,8 @@ import com.project1.backend.Product.dto.ProductResponse;
 import com.project1.backend.Product.mapper.ProductMapper;
 import com.project1.backend.category.Category;
 import com.project1.backend.category.CategoryRepository;
+import com.project1.backend.category.dto.CategoryRequest;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
@@ -24,9 +27,9 @@ import org.springframework.mock.web.MockMultipartFile;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -40,108 +43,182 @@ public class ProductServiceImplTest {
     private CategoryRepository categoryRepository;
     @Mock
     private ProductMapper productMapper;
+
     @InjectMocks
     private ProductServiceImpl productService;
 
+    private Category category;
+    private Product product;
+    private ProductRequest request;
+    private ProductResponse dto;
+    private List<Product> productList;
+
+
+    @BeforeEach
+    void setUp(){
+
+        category = Category.builder()
+                .id(1L)
+                .name("Clothes")
+                .subName("Shirt")
+                .build();
+
+         request = ProductRequest.builder()
+                 .name("T-Shirt")
+                 .brand("Bench")
+                 .sellingPrice(BigDecimal.valueOf(199))
+                 .categoryId(1L)
+                 .imageFile("test_image")
+                 .build();
+
+
+         product = Product.builder()
+                 .id(1L)
+                 .code("T-0001")
+                 .name("T-Shirt")
+                 .brand("Bench")
+                 .sellingPrice(BigDecimal.valueOf(199))
+                 .category(category)
+                 .productImage("test.jpg")
+                 .version(0L)
+                 .build();
+
+
+        dto = ProductResponse.builder()
+                .id(1L)
+                .code("T-0001")
+                .name("T-Shirt")
+                .brand("Bench")
+                .categoryName("Clothes")
+                .sellingPrice(BigDecimal.valueOf(199))
+                .categoryId(1L)
+                .build();
+
+         productList = List.of(
+                 Product.builder()
+                         .id(1L)
+                         .code("T-0001")
+                         .name("Polo Shirt")
+                         .brand("Bench")
+                         .sellingPrice(BigDecimal.valueOf(499))
+                         .category(category)
+                         .productImage("test.jpg")
+                         .version(0L)
+                         .build(),
+
+                 Product.builder()
+                         .id(2L)
+                         .code("T-0002")
+                         .name("V-Neck")
+                         .brand("Bench")
+                         .sellingPrice(BigDecimal.valueOf(299))
+                         .category(category)
+                         .productImage("test.jpg")
+                         .version(0L)
+                         .build()
+         );
+
+    }
+
     @Test
     void getAllProduct_shouldReturnAllProduct(){
-        // Arrange
+
         Pageable pageable = PageRequest.of(0,10);
-
-        Category category = Category.builder()
-                .id(1L)
-                .name("Drinks")
-                .build();
-
-        Product product1 = Product.builder()
-                .id(1L)
-                .name("Coke")
-                .sellingPrice(BigDecimal.valueOf(20))
-                .productImage("test_coke.jpg")
-                .category(category)
-                .build();
-
-        Product product2 = Product.builder()
-                .id(1L)
-                .name("Royal")
-                .sellingPrice(BigDecimal.valueOf(20))
-                .productImage("test_royal.jpg")
-                .category(category)
-                .build();
 
         ProductResponse dto1 = ProductResponse.builder()
                 .id(1L)
-                .name("Coke")
-                .categoryName("Drinks")
-                .productImage("test_coke.jpg")
+                .name("Polo Shirt")
+                .brand("Bench")
+                .categoryName("Clothes")
+                .sellingPrice(BigDecimal.valueOf(499))
                 .categoryId(1L)
-                .sellingPrice(BigDecimal.valueOf(20))
                 .build();
 
         ProductResponse dto2 = ProductResponse.builder()
                 .id(2L)
-                .name("Royal")
-                .categoryName("Drinks")
-                .productImage("royal_coke.jpg")
+                .name("V-Neck")
+                .brand("Bench")
+                .categoryName("Clothes")
+                .sellingPrice(BigDecimal.valueOf(299))
                 .categoryId(1L)
-                .sellingPrice(BigDecimal.valueOf(20))
                 .build();
 
-        Page<Product> page = new PageImpl<>(List.of(product1,product2));
+        Page<Product> page = new PageImpl<>(productList,pageable,2);
 
-        when(productRepository.findAll(any(Specification.class),eq(pageable)))
+        when(productRepository.findAll(ArgumentMatchers.<Specification<Product>>any(),eq(pageable)))
                 .thenReturn(page);
-        when(productMapper.toDto(product1)).thenReturn(dto1);
-        when(productMapper.toDto(product2)).thenReturn(dto2);
-
-        // Act
+        when(productMapper.toDto(productList.getFirst())).thenReturn(dto1);
+        when(productMapper.toDto(productList.getLast())).thenReturn(dto2);
 
         Page<ProductResponse> response = productService.getAllProducts(null,null,pageable);
 
-        // Assert
+
         assertNotNull(response);
+        assertEquals("Polo Shirt",response.getContent().getFirst().getName());
+        assertEquals("Clothes",response.getContent().getFirst().getCategoryName());
+        assertEquals(BigDecimal.valueOf(499),response.getContent().getFirst().getSellingPrice());
 
-        assertEquals("Coke",response.getContent().getFirst().getName());
-        assertEquals("Drinks",response.getContent().getFirst().getCategoryName());
-        assertEquals("Drinks",response.getContent().getFirst().getCategoryName());
-        assertEquals(BigDecimal.valueOf(20),response.getContent().getFirst().getSellingPrice());
+        assertEquals("V-Neck",response.getContent().getLast().getName());
+        assertEquals("Clothes",response.getContent().getLast().getCategoryName());
+        assertEquals(BigDecimal.valueOf(299),response.getContent().getLast().getSellingPrice());
 
-        assertEquals("Royal",response.getContent().getLast().getName());
-        assertEquals("Drinks",response.getContent().getLast().getCategoryName());
-        assertEquals(BigDecimal.valueOf(20),response.getContent().getLast().getSellingPrice());
-
-        verify(productRepository,times(1)).findAll(any(Specification.class),eq(pageable));
+        verify(productRepository,times(1)).findAll(ArgumentMatchers.<Specification<Product>>any(),eq(pageable));
     }
 
     @Test
     void createProduct_shouldSaveAndReturnProduct(){
-        // Arrange
-        Category category = Category.builder()
-                .id(1L)
-                .name("Drinks")
-                .build();
+        when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
+        when(productMapper.toEntity(request,category)).thenReturn(product);
+        when(productRepository.save(product)).thenReturn(product);
+        when(productMapper.toDto(product)).thenReturn(dto);
 
-        MockMultipartFile imageFile = new MockMultipartFile(
-                "productImage",
-                "coke.png",
-                "image/png",
-                "fake-image-bytes".getBytes()
-        );
+        ProductResponse response = productService.createProduct(request);
 
-        ProductRequest request = ProductRequest.builder()
-                .name("Coke")
-                .categoryId(1L)
-                .sellingPrice(BigDecimal.valueOf(20))
-                .build();
-
-        Product savedProduct = Product.builder()
-                .id(1L)
-                .name("Coke")
-                .category(category)
-                .sellingPrice(BigDecimal.valueOf(20))
-                .productImage("coke.png")
-                .build();
+        assertNotNull(response);
+        assertEquals(1L,response.getId());
+        assertEquals("T-0001",response.getCode());
+        assertEquals("T-Shirt",response.getName());
+        assertEquals("Bench",response.getBrand());
+        assertEquals(1L,response.getCategoryId());
+        verify(productRepository,times(1)).save(product);
 
 
     }
+
+    @Test
+    void updateProduct_shouldUpdateAndReturnProduct(){
+
+        ProductRequest productRequest = ProductRequest.builder()
+                .name("Polo Shirt")
+                .brand("Test")
+                .sellingPrice(BigDecimal.valueOf(299))
+                .categoryId(1L)
+                .imageFile("polo_shirt_img")
+                .version(0L)
+                .build();
+
+        when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
+        when(productRepository.findById(1L)).thenReturn(Optional.of(product));
+        when(productRepository.save(product)).thenReturn(product);
+        when(productMapper.toDto(product)).thenReturn(dto);
+
+        ProductResponse response = productService.updateProduct(productRequest,1L);
+
+        assertNotNull(response);
+        assertEquals("Polo Shirt", product.getName());
+        assertEquals(BigDecimal.valueOf(299), product.getSellingPrice());
+        assertEquals("polo_shirt_img", product.getProductImage());
+        verify(productRepository).save(product);
+    }
+
+    @Test
+    void deleteProductById_shouldDeleteProduct(){
+        when(productRepository.findById(1L)).thenReturn(Optional.of(product));
+
+        productService.deleteProduct(1L);
+
+        assertTrue(product.isDeleted());
+        verify(productRepository).save(product);
+    }
+
 }

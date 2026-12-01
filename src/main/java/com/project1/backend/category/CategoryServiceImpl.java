@@ -71,6 +71,7 @@ public class CategoryServiceImpl implements  CategoryService{
 
 
         existingCategory.setName(request.getName());
+        existingCategory.setSubName(request.getSubName());
 
         Category updatedCategory = categoryRepository.save(existingCategory);
         log.info("Category updated successfully");

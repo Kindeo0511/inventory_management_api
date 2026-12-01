@@ -1,12 +1,18 @@
 package com.project1.backend.Product.mapper;
 
 import com.project1.backend.Product.Product;
+import com.project1.backend.Product.ProductHelper.Helper;
 import com.project1.backend.Product.dto.ProductRequest;
 import com.project1.backend.Product.dto.ProductResponse;
+import com.project1.backend.category.Category;
+import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class ProductMapper {
+    private final Helper helper;
 
     public ProductResponse toDto(Product product){
         return ProductResponse.builder()
@@ -25,11 +31,13 @@ public class ProductMapper {
                 .build();
     }
 
-    public Product toEntity(ProductRequest request){
+    public Product toEntity(ProductRequest request, Category category){
         return Product.builder()
+                .code(helper.generateProductCode(category))
                 .name(request.getName())
                 .brand(request.getBrand())
                 .sellingPrice(request.getSellingPrice())
+                .category(category)
                 .productImage(request.getImageFile())
                 .build();
 

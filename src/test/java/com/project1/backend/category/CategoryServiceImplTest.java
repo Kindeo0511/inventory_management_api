@@ -138,7 +138,6 @@ public class CategoryServiceImplTest {
                 .build();
 
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
-        when(categoryRepository.existsBySubNameAndIdNot("Pants",1L)).thenReturn(false);
         when(categoryRepository.save(category)).thenReturn(category);
         when(categoryMapper.toDto(category)).thenReturn(responseDto);
 
@@ -146,7 +145,9 @@ public class CategoryServiceImplTest {
 
 
         assertNotNull(response);
-        assertEquals("Pants",response.getSubName());
+        assertEquals(responseDto,response);
+        assertEquals("Clothes",category.getName());
+        assertEquals("Pants",category.getSubName());
         verify(categoryRepository,times(1)).save(category);
     }
 

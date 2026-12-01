@@ -72,7 +72,7 @@ public class ProductVariantServiceImpl implements ProductVariantService{
 
 
         existingVariant.setProduct(existingProduct);
-        existingVariant.setSku(request.getSku());
+        existingVariant.setSku(helper.generateSku(existingProduct,request));
         existingVariant.setSize(request.getSize());
         existingVariant.setColor(request.getColor());
 
