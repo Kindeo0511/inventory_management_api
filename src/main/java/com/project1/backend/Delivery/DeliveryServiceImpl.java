@@ -49,7 +49,7 @@ public class DeliveryServiceImpl implements DeliveryService{
 
         Page<Delivery> deliveries = deliveryRepository.findAll(specification, pageable);
 
-        log.info("Successfully fetched {} deliveries", deliveries.getSize());
+        log.info("Successfully fetched {} deliveries", deliveries.getContent().size());
         return deliveries.map(deliveryMapper::toDto);
     }
 
@@ -97,7 +97,7 @@ public class DeliveryServiceImpl implements DeliveryService{
                     .orElseThrow(()->
                             {
                                 log.warn("Product variant in inventory not found with id: {}",productVariant.getId());
-                                return new ResourceNotFoundException("The product varaint in inventory not found.");
+                                return new ResourceNotFoundException("The product variant in inventory not found.");
                             }
                     );
 

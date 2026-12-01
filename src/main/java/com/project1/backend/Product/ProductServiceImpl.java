@@ -37,9 +37,7 @@ public class ProductServiceImpl implements ProductService{
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
     private final CategoryRepository categoryRepository;
-    private final InventoryRepository inventoryRepository;
     private final FileStorageRepository fileStorageRepository;
-    private final Helper helper;
 
     @Override
     public Page<ProductResponse> getAllProducts(String productName, String category, Pageable pageable) {
@@ -51,7 +49,7 @@ public class ProductServiceImpl implements ProductService{
                 );
 
         Page<Product> products = productRepository.findAll(specification, pageable);
-        log.info("Successfully fetched {} products", products.getSize());
+        log.info("Successfully fetched {} products", products.getContent().size());
         return products
                 .map(productMapper::toDto);
     }
@@ -75,14 +73,7 @@ public class ProductServiceImpl implements ProductService{
             );
         }
 
-        Product product = Product.builder()
-                        .code(helper.generateProductCode(category))
-                        .name(request.getName())
-                        .brand(request.getBrand())
-                        .sellingPrice(request.getSellingPrice())
-                        .category(category)
-                        .productImage(request.getImageFile())
-                        .build();
+        Product product = productMapper.toEntity(request,category);
 
         Product savedProduct = productRepository.save(product);
         log.info("Successfully created product with id: {}",savedProduct.getId());
@@ -112,7 +103,7 @@ public class ProductServiceImpl implements ProductService{
 
 
         existingProduct.setName(request.getName());
-        existingProduct.setName(request.getBrand());
+        existingProduct.setBrand(request.getBrand());
         existingProduct.setSellingPrice(request.getSellingPrice());
         existingProduct.setCategory(category);
         existingProduct.setProductImage(request.getImageFile());
@@ -135,16 +126,15 @@ public class ProductServiceImpl implements ProductService{
     }
 
     @Override
-    public void deleteProduct(Long id) throws IOException {
+    public void deleteProduct(Long id){
         log.debug("Deleting a product");
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found."));
 
         product.setDeleted(true);
-//        String image = product.getProductImage();
+
         log.info("Successfully deleted a product with id: {}",id);
         productRepository.save(product);
-//        fileStorageRepository.deleteFile(image);
     }
 
     @Override
