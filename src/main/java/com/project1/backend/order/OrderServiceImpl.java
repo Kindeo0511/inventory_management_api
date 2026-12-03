@@ -34,7 +34,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class OrderServiceImpl implements OrderService{
-    private final UserRepository userRepository;
     private final OrderRepository orderRepository;
     private final OrderMapper orderMapper;
     private final OrderItemRepository orderItemRepository;
@@ -49,14 +48,14 @@ public class OrderServiceImpl implements OrderService{
         );
 
         Page<Order> orders = orderRepository.findAll(specification, pageable);
-        log.info("Successfully fetched {} orders",orders.getSize());
+        log.info("Successfully fetched {} orders",orders.getContent().size());
         return orders.map(orderMapper::toDto);
     }
 
     @Transactional
     @Override
     public OrderResponse addOrder(OrderRequest request) {
-        log.info("Creating order");
+        log.info("Creating new order");
         List<OrderItem> orderItems = new ArrayList<>();
 
         Order order = Order.builder()
@@ -103,7 +102,7 @@ public class OrderServiceImpl implements OrderService{
             if(inventory.getStock() == 0){
                 inventory.setStatus(Status.UNAVAILABLE);
             }
-            log.info("Successfully created {} order",orderItems.size());
+            log.info("Successfully created {} order item(s)",orderItems.size());
             inventoryRepository.save(inventory);
             orderItemRepository.save(orderItem);
 
