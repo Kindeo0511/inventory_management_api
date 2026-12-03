@@ -22,13 +22,13 @@ public class InventoryServiceImpl implements InventoryService{
     @Override
     public Page<InventoryResponse> getAllInventory(String productName, String categoryName, Pageable pageable) {
 
-        log.info("Fetching all inventories");
+        log.debug("Fetching inventory records");
         Specification<Inventory> specification = Specification.allOf(
                 InventorySpecification.hasProductName(productName),
                 InventorySpecification.hasCategoryName(categoryName)
         );
         Page<Inventory> inventories = inventoryRepository.findAll(specification,pageable);
-        log.info("Successfully fetched {} inventories",inventories.getSize());
+        log.info("Successfully fetched {} inventory records", inventories.getTotalElements());
         return inventories.map(inventoryMapper::toDto);
 
     }

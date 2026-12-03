@@ -26,7 +26,7 @@ public class AuthServiceImpl implements AuthService{
     private final RefreshTokenService refreshTokenService;
     @Override
     public AuthResponse verify(AuthLoginRequest request) {
-        log.info("User logging in");
+        log.debug("User logging in");
         Authentication authentication =
                 authManager.authenticate(new UsernamePasswordAuthenticationToken(
                         request.getEmail(),

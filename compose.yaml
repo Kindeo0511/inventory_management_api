@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: inventory_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: inventory_system_db
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U postgres -d inventory_system_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  app:
+    build: .
+    image: inventory-backend-app
+    container_name: inventory-backend-container
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/inventory_system_db
+      DATABASE_USERNAME: postgres
+    volumes:
+      - ./uploads:/app/uploads
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  pgdata:
+
+

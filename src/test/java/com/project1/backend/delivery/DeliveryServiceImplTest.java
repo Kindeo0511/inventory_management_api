@@ -42,12 +42,18 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class DeliveryServiceImplTest {
 
-    @Mock private DeliveryRepository deliveryRepository;
-    @Mock private DeliveryItemRepository deliveryItemRepository;
-    @Mock private SupplierRepository supplierRepository;
-    @Mock private ProductVariantRepository productVariantRepository;
-    @Mock private InventoryRepository inventoryRepository;
-    @Mock private DeliveryMapper deliveryMapper;
+    @Mock
+    private DeliveryRepository deliveryRepository;
+    @Mock
+    private DeliveryItemRepository deliveryItemRepository;
+    @Mock
+    private SupplierRepository supplierRepository;
+    @Mock
+    private ProductVariantRepository productVariantRepository;
+    @Mock
+    private InventoryRepository inventoryRepository;
+    @Mock
+    private DeliveryMapper deliveryMapper;
 
     @InjectMocks
     private DeliveryServiceImpl deliveryService;

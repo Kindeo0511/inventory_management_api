@@ -39,7 +39,7 @@ public class UserServiceImp implements UserService{
         );
 
         Page<Users> users = userRepository.findAll(specification, pageable);
-        log.info("Successfully fetched {} user", users.getSize());
+        log.info("Successfully fetched {} user", users.getTotalElements());
         return users.map(userMapper::toResponse);
 
     }

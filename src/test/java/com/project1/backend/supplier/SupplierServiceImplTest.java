@@ -112,7 +112,7 @@ public class SupplierServiceImplTest {
                 .address("taguig")
                 .contactNumber("09412384612")
                 .build();
-        when(supplierRepository.existsByName("test_supplier")).thenReturn(true);
+        when(supplierRepository.existsByName("test_supplier")).thenReturn(false);
 
 
         assertThrows(
