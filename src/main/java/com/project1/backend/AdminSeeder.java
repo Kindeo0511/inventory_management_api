@@ -23,27 +23,18 @@ public class AdminSeeder implements ApplicationListener<ContextRefreshedEvent> {
     }
 
     private void createOwnerAdminstrator(){
-        CreateUserRequest request = CreateUserRequest.builder()
-                .firstName("test")
-                .middleName("test")
-                .lastName("test")
-                .email("admin@gmail.com")
-                .password("admin123")
-                .role(Role.ADMIN)
-                .build();
 
         if(!userRepository.findAll().isEmpty()){
             return;
         }
 
-
         Users user = Users.builder()
-                .firstName(request.getFirstName())
-                .middleName(request.getMiddleName())
-                .lastName(request.getLastName())
-                .email(request.getEmail())
-                .password(encoder.encode(request.getPassword()))
-                .role(request.getRole())
+                .firstName("test")
+                .middleName("test")
+                .lastName("test")
+                .email("admin@gmail.com")
+                .password(encoder.encode("admin123"))
+                .role(Role.ADMIN)
                 .build();
 
         userRepository.save(user);

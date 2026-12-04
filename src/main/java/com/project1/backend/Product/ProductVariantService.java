@@ -8,7 +8,7 @@ import org.springframework.data.domain.Pageable;
 import java.util.Optional;
 
 public interface ProductVariantService {
-    Page<ProductVariantResponse> getAllProductVariants(Pageable pageable);
+    Page<ProductVariantResponse> getAllProductVariants(String sku, String productName,Pageable pageable);
     ProductVariantResponse getProductVariantById(Long id);
     ProductVariantResponse createProductVariant(ProductVariantRequest request);
     ProductVariantResponse updateProductVariant(ProductVariantRequest request, Long id);
