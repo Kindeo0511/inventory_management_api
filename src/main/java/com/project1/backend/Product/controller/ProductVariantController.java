@@ -1,8 +1,6 @@
 package com.project1.backend.Product.controller;
 
-import com.project1.backend.Product.ProductService;
 import com.project1.backend.Product.ProductVariantService;
-import com.project1.backend.Product.dto.ProductResponse;
 import com.project1.backend.Product.dto.ProductVariantRequest;
 import com.project1.backend.Product.dto.ProductVariantResponse;
 import com.project1.backend.payload.ApiResponseData;
@@ -11,9 +9,10 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -30,8 +29,9 @@ import java.time.LocalDateTime;
 
 @Tag(name = "Manages Product Variants")
 @RestController
-@AllArgsConstructor
+@RequiredArgsConstructor
 @RequestMapping("/api/product-variant")
+@SecurityRequirement(name = "bearerAuth")
 @PreAuthorize("hasRole('ADMIN')")
 public class ProductVariantController {
 
@@ -52,9 +52,11 @@ public class ProductVariantController {
     )
     @GetMapping
     public ResponseEntity<ApiResponseData<Page<ProductVariantResponse>>> getAllProductVariants(
+            @RequestParam(required = false) String sku,
+            @RequestParam(required = false) String productName,
             @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC)Pageable pageable
             ){
-        Page<ProductVariantResponse> productVariants = productVariantService.getAllProductVariants(pageable);
+        Page<ProductVariantResponse> productVariants = productVariantService.getAllProductVariants(sku,productName,pageable);
 
         ApiResponseData<Page<ProductVariantResponse>>  response = new ApiResponseData<>(
                 true,

@@ -18,10 +18,8 @@ import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.*;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -29,6 +27,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -156,11 +155,11 @@ public class ProductVariantServiceImplTest {
 
 
 
-        when(productVariantRepository.findAll(pageable)).thenReturn(page);
+        when(productVariantRepository.findAll(ArgumentMatchers.<Specification<ProductVariant>>any(),eq(pageable))).thenReturn(page);
         when(productVariantMapper.toDto(productVariantList.getFirst())).thenReturn(dto_1);
         when(productVariantMapper.toDto(productVariantList.getLast())).thenReturn(dto_2);
 
-        Page<ProductVariantResponse> response = productVariantService.getAllProductVariants(pageable);
+        Page<ProductVariantResponse> response = productVariantService.getAllProductVariants(null,null,pageable);
 
         assertNotNull(response);
         assertEquals(2,response.getTotalElements());
@@ -176,7 +175,7 @@ public class ProductVariantServiceImplTest {
         assertEquals("White",response.getContent().getLast().getColor());
         assertEquals("S",response.getContent().getLast().getSize());
 
-        verify(productVariantRepository).findAll(pageable);
+        verify(productVariantRepository).findAll(ArgumentMatchers.<Specification<ProductVariant>>any(),eq(pageable));
     }
 
     @Test

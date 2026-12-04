@@ -7,11 +7,13 @@ import com.project1.backend.Product.dto.ProductVariantRequest;
 import com.project1.backend.Product.dto.ProductVariantResponse;
 import com.project1.backend.Product.entity.ProductVariant;
 import com.project1.backend.Product.mapper.ProductVariantMapper;
+import com.project1.backend.Product.specification.ProductVariantSpecification;
 import com.project1.backend.exception.ResourceNotFoundException;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,9 +27,14 @@ public class ProductVariantServiceImpl implements ProductVariantService{
     private final Helper helper;
 
     @Override
-    public Page<ProductVariantResponse> getAllProductVariants(Pageable pageable) {
+    public Page<ProductVariantResponse> getAllProductVariants(String sku, String productName,Pageable pageable) {
         log.debug("Fetching all product variants");
-        Page<ProductVariant> page = productVariantRepository.findAll(pageable);
+        Specification<ProductVariant> specification = Specification.allOf(
+                ProductVariantSpecification.hasProductName(productName),
+                ProductVariantSpecification.hasSku(sku)
+        );
+
+        Page<ProductVariant> page = productVariantRepository.findAll(specification,pageable);
         log.info("Successfully fetched all product variants");
         return page.map(productVariantMapper::toDto);
     }
