@@ -2,13 +2,11 @@ package com.project1.backend.Inventory;
 
 import com.project1.backend.Product.Product;
 import com.project1.backend.Product.entity.ProductVariant;
+import com.project1.backend.exception.BadRequestException;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
-@Data
+@Getter
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -31,6 +29,35 @@ public class Inventory {
     @OneToOne
     @JoinColumn(name = "product_variant_id")
     private ProductVariant productVariant;
+
+    public void deduct(int qty){
+        if(qty <= 0){
+            throw new BadRequestException("Quantity must be greater than zero");
+        }
+
+        if(qty > stock){
+            throw new BadRequestException("Insufficient stock for product: " + productName());
+        }
+
+        stock -= qty;
+
+        if(stock == 0){
+            status = Status.UNAVAILABLE;
+        }
+    }
+    public void restock(int qty) {
+        if (qty <= 0) {
+            throw new BadRequestException("Quantity must be greater than zero");
+        }
+        stock += qty;
+        status = Status.AVAILABLE;
+    }
+
+    private String productName() {
+        return productVariant != null && productVariant.getProduct() != null
+                ? productVariant.getProduct().getName()
+                : "unknown";
+    }
 
 
 

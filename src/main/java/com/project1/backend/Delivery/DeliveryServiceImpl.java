@@ -57,7 +57,7 @@ public class DeliveryServiceImpl implements DeliveryService{
     public DeliveryResponse getDelivery(Long id) {
         log.info("Fetching delivery with id: {}",id);
         Delivery delivery = deliveryRepository.findById(id)
-                .orElseThrow(()-> new ResourceNotFoundException("Supplier not found."));
+                .orElseThrow(()-> new ResourceNotFoundException("Delivery not found."));
 
         log.info("Successfully fetched delivery with id: {}",id);
         return deliveryMapper.toDto(delivery);
@@ -102,8 +102,7 @@ public class DeliveryServiceImpl implements DeliveryService{
                     );
 
 
-            inventory.setStock(inventory.getStock() + itemRequest.getQty());
-            inventory.setStatus(Status.AVAILABLE);
+            inventory.restock(itemRequest.getQty());
 
             BigDecimal totalPrice = itemRequest.getPrice().multiply(BigDecimal.valueOf(itemRequest.getQty()));
             DeliveryItem item = DeliveryItem.builder()
@@ -119,8 +118,8 @@ public class DeliveryServiceImpl implements DeliveryService{
             inventoryRepository.save(inventory);
             items.add(item);
         }
-        delivery.setDeliveryItem(items);
-        log.info("Successfully created delivery with id: {}",delivery.getId());
+        savedDelivery.setDeliveryItem(items);
+        log.info("Successfully created delivery with id: {}",savedDelivery.getId());
         return deliveryMapper.toDto(savedDelivery);
 
     }

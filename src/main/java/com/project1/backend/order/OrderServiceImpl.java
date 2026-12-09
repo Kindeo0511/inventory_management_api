@@ -2,14 +2,8 @@ package com.project1.backend.order;
 
 import com.project1.backend.Inventory.Inventory;
 import com.project1.backend.Inventory.InventoryRepository;
-import com.project1.backend.Inventory.Status;
-import com.project1.backend.Product.Product;
-import com.project1.backend.Product.ProductRepository;
 import com.project1.backend.Product.ProductVariantRepository;
 import com.project1.backend.Product.entity.ProductVariant;
-import com.project1.backend.User.UserRepository;
-import com.project1.backend.User.Users;
-import com.project1.backend.exception.BadRequestException;
 import com.project1.backend.exception.ResourceNotFoundException;
 import com.project1.backend.order.dto.OrderItemRequest;
 import com.project1.backend.order.dto.OrderRequest;
@@ -17,7 +11,6 @@ import com.project1.backend.order.dto.OrderResponse;
 import com.project1.backend.order.helper.OrderHelper;
 import com.project1.backend.order.mapper.OrderMapper;
 import com.project1.backend.order.specification.OrderSpecification;
-import com.project1.backend.util.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -78,12 +71,7 @@ public class OrderServiceImpl implements OrderService{
                         return new ResourceNotFoundException("Product not found in inventory");
                     });
 
-            if(items.getQty() > inventory.getStock()){
-                String productName = productVariant.getProduct().getName();
-                log.warn("Insufficient stock for product '{}': requested={}, available={}",
-                        productName, items.getQty(), inventory.getStock());
-                throw new BadRequestException("Insufficient stock for product: " + productName);
-            }
+            inventory.deduct(items.getQty());
 
             BigDecimal totalAmount = items.getAmount().multiply(BigDecimal.valueOf(items.getQty()));
 
@@ -97,19 +85,14 @@ public class OrderServiceImpl implements OrderService{
 
             orderItems.add(orderItem);
 
-            inventory.setStock(inventory.getStock() - items.getQty());
-
-            if(inventory.getStock() == 0){
-                inventory.setStatus(Status.UNAVAILABLE);
-            }
             log.info("Successfully created {} order item(s)",orderItems.size());
             inventoryRepository.save(inventory);
             orderItemRepository.save(orderItem);
 
         }
 
-        order.setOrderItems(orderItems);
-
+        savedOrder.setOrderItems(orderItems);
+        log.info("Successfully created order {} with {} item(s)", savedOrder.getOrderNumber(), orderItems.size());
         return orderMapper.toDto(savedOrder);
 
     }

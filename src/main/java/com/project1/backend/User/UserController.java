@@ -290,7 +290,7 @@ public class UserController {
 
     })
     @PutMapping("/me/profile")
-    public ResponseEntity<ApiResponseData<UserResponse>> updateUserProfile(@Valid @RequestBody UpdateUserRequest request){
+    public ResponseEntity<ApiResponseData<UserResponse>> updateUserProfile(@Valid @RequestBody UpdateProfileRequest request){
         UserResponse updatedUserProfile = userService.updateUserProfile(request);
         ApiResponseData<UserResponse> response = new ApiResponseData<>(
                 true,

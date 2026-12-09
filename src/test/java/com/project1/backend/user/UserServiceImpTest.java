@@ -147,6 +147,13 @@ public class UserServiceImpTest {
     }
 
 
+    private UpdateProfileRequest updateProfileRequest() {
+        return UpdateProfileRequest.builder()
+                .firstName("Pedro")
+                .middleName("S")
+                .lastName("Santos")
+                .build();
+    }
     private UpdateUserRequest updateRequest(Long version) {
         return UpdateUserRequest.builder()
                 .firstName("Pedro")
@@ -156,6 +163,7 @@ public class UserServiceImpTest {
                 .version(version)
                 .build();
     }
+
 
     @Test
     void updateUser_shouldUpdateFields() {
@@ -230,7 +238,7 @@ public class UserServiceImpTest {
 
     @Test
     void updateUserProfile_shouldUpdateNames() {
-        UpdateUserRequest request = updateRequest(0L);
+        UpdateProfileRequest request = updateProfileRequest();
 
         try (MockedStatic<SecurityUtils> security = loggedIn()) {
             when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
