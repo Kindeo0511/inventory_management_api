@@ -33,10 +33,6 @@ public class AuthServiceImpl implements AuthService{
                         request.getPassword()
                 ));
 
-        if(!authentication.isAuthenticated()){
-            System.out.println("Failed");
-        }
-
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         String accessToken = jwtService.generateToken(userDetails);
         RefreshToken refreshToken = refreshTokenService.createRefreshToken(userDetails.getUsername());

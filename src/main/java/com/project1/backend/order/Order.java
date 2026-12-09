@@ -3,10 +3,7 @@ package com.project1.backend.order;
 import com.project1.backend.User.Users;
 import com.project1.backend.base.BaseEntity;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -14,7 +11,8 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Data
+@Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -37,7 +35,7 @@ public class Order{
     private List<OrderItem> orderItems;
 
     @CreatedBy
-    @JoinColumn(name = "processed_by")
+    @Column(name = "processed_by", updatable = false)
     private String processedBy;
 
 

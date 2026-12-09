@@ -115,7 +115,7 @@ public class UserServiceImp implements UserService{
     }
 
     @Override
-    public UserResponse updateUserProfile(UpdateUserRequest request) {
+    public UserResponse updateUserProfile(UpdateProfileRequest request) {
         log.debug("Updating user profile");
         Users user = userRepository.findByEmail(SecurityUtils.getCurrentUser())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));

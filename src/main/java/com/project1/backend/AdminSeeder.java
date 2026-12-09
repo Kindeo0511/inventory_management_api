@@ -1,42 +1,51 @@
 package com.project1.backend;
 
 import com.project1.backend.User.*;
-import com.project1.backend.User.dto.CreateUserRequest;
-import lombok.Builder;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.event.ContextRefreshedEvent;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.context.event.EventListener;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
-@Builder
 public class AdminSeeder implements ApplicationListener<ContextRefreshedEvent> {
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
+    @Value("${admin.email}")
+    private String adminEmail;
 
-    @Override
-    public void onApplicationEvent(ContextRefreshedEvent event) {
-        this.createOwnerAdminstrator();
-    }
+    @Value("${admin.password}")
+    private String adminPassword;
 
-    private void createOwnerAdminstrator(){
-
-        if(!userRepository.findAll().isEmpty()){
+    @EventListener(ApplicationReadyEvent.class)
+    public void createOwnerAdministrator() {
+        if (userRepository.count() > 0) {
             return;
         }
 
         Users user = Users.builder()
-                .firstName("test")
-                .middleName("test")
-                .lastName("test")
-                .email("admin@gmail.com")
-                .password(encoder.encode("admin123"))
+                .firstName("System")
+                .lastName("Administrator")
+                .email(adminEmail)
+                .password(passwordEncoder.encode(adminPassword))
                 .role(Role.ADMIN)
                 .build();
 
         userRepository.save(user);
+        log.info("Seeded initial admin account: {}", adminEmail);
     }
+
+    @Override
+    public void onApplicationEvent(ContextRefreshedEvent event) {
+
+    }
+
+
 }

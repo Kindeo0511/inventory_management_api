@@ -11,7 +11,7 @@ public interface UserService {
     UserResponse updateUser(UpdateUserRequest request, Long id);
     void deleteUserById(Long id);
     UserResponse getUserById(Long id);
-    UserResponse updateUserProfile(UpdateUserRequest request);
+    UserResponse updateUserProfile(UpdateProfileRequest request);
     UserResponse updateUserEmail(ChangeEmailRequest request);
     void updateUserPassword(ChangePasswordRequest request);
 }
